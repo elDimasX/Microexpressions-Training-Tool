@@ -1,0 +1,107 @@
+<UserControl x:Class="Microexpressions.SettingsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <UserControl.Resources>
+  <DataTemplate x:Key="PathField">
+   <StackPanel Margin="0,0,0,10">
+    <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Style="{StaticResource Secondary}" Padding="9,2" MinHeight="33" Margin="7,0,0,0"
+      Content="{Binding DataContext.Copy[BrowsePath], RelativeSource={RelativeSource AncestorType=UserControl}}" Tag="{Binding}" Click="Browse_Click"/>
+     <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding Placeholder}"
+      AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Placeholder}"
+      VerticalContentAlignment="Center" Padding="8,5" FontSize="12"/>
+    </DockPanel>
+   </StackPanel>
+  </DataTemplate>
+ </UserControl.Resources>
+ <Grid Margin="{DynamicResource PageInset}" MaxWidth="1440">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,15">
+   <Button DockPanel.Dock="Right" Content="{Binding Copy[Support]}" Click="Support_Click" VerticalAlignment="Top"/>
+   <StackPanel>
+    <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Copy[Settings]}"/>
+    <TextBlock Style="{StaticResource Subtext}" Text="{Binding Copy[SettingsDescription]}" Margin="0,4,0,0"/>
+   </StackPanel>
+  </DockPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <Grid>
+    <Grid.ColumnDefinitions>
+     <ColumnDefinition Width="0.9*"/>
+     <ColumnDefinition Width="14"/>
+     <ColumnDefinition Width="1.2*"/>
+    </Grid.ColumnDefinitions>
+    <StackPanel>
+     <Border Style="{StaticResource Card}" Padding="15">
+      <StackPanel>
+       <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Copy[ToolsTitle]}"/>
+       <TextBlock Style="{StaticResource Subtext}" Text="{Binding Copy[ToolDefaults]}" FontSize="12" Margin="0,6,0,11"/>
+       <ItemsControl x:Name="ToolFields" ItemTemplate="{StaticResource PathField}"/>
+       <Button x:Name="TestToolsButton" Style="{StaticResource Secondary}" Content="{Binding Copy[CheckTools]}" HorizontalAlignment="Left" Click="TestTools_Click"/>
+       <TextBlock x:Name="ToolStatus" Style="{StaticResource Subtext}" FontSize="12" Visibility="Collapsed" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+       <TextBox x:Name="ToolDetails" Visibility="Collapsed" TextWrapping="Wrap" IsReadOnly="True"
+        FontSize="11" VerticalScrollBarVisibility="Auto" MaxHeight="98" Margin="0,6,0,0"/>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Padding="15,12" Margin="0,12,0,0">
+      <StackPanel>
+       <CheckBox x:Name="DeveloperModeCheckBox" Content="{Binding Copy[DeveloperSettings]}" FontSize="15" MinHeight="24"/>
+       <Border ClipToBounds="True">
+        <Border.Style>
+         <Style TargetType="Border">
+          <Setter Property="MaxHeight" Value="0"/>
+          <Setter Property="Opacity" Value="0"/>
+          <Setter Property="IsEnabled" Value="False"/>
+          <Style.Triggers>
+           <DataTrigger Binding="{Binding IsChecked, ElementName=DeveloperModeCheckBox}" Value="True">
+            <Setter Property="IsEnabled" Value="True"/>
+            <DataTrigger.EnterActions>
+             <BeginStoryboard>
+              <Storyboard>
+               <DoubleAnimation Storyboard.TargetProperty="MaxHeight" To="32" Duration="0:0:0.2"/>
+               <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+              </Storyboard>
+             </BeginStoryboard>
+            </DataTrigger.EnterActions>
+            <DataTrigger.ExitActions>
+             <BeginStoryboard>
+              <Storyboard>
+               <DoubleAnimation Storyboard.TargetProperty="MaxHeight" To="0" Duration="0:0:0.2"/>
+               <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+              </Storyboard>
+             </BeginStoryboard>
+            </DataTrigger.ExitActions>
+           </DataTrigger>
+          </Style.Triggers>
+         </Style>
+        </Border.Style>
+        <CheckBox x:Name="ShowVideoTitleCheckBox" Content="{Binding Copy[ShowVideoTitle]}" MinHeight="22" Margin="24,8,0,0"/>
+       </Border>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Background="{DynamicResource Chrome}" Padding="15,12" Margin="0,12,0,0">
+      <StackPanel>
+       <TextBlock Text="{Binding Copy[ProgramFolder]}" FontSize="12" FontWeight="SemiBold"/>
+       <TextBlock x:Name="ProgramFolderLabel" Style="{StaticResource Subtext}" FontSize="12" Margin="0,4,0,0"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="15,15,15,5" VerticalAlignment="Top">
+     <StackPanel>
+      <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Copy[FoldersTitle]}"/>
+      <TextBlock Style="{StaticResource Subtext}" Text="{Binding Copy[FolderDefaults]}" FontSize="12" Margin="0,6,0,11"/>
+      <ItemsControl x:Name="FolderFields" ItemTemplate="{StaticResource PathField}"/>
+     </StackPanel>
+    </Border>
+   </Grid>
+  </ScrollViewer>
+  <DockPanel Grid.Row="2" Margin="0,11,0,0">
+   <Button x:Name="SaveSettingsButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding Copy[SaveSettings]}" Click="Save_Click" Margin="10,0,0,0"/>
+   <TextBlock x:Name="SaveStatus" Style="{StaticResource Subtext}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+  </DockPanel>
+ </Grid>
+</UserControl>
